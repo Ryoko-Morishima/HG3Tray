@@ -167,5 +167,5 @@ globalThis.PBU=(()=>{
     }
     return "drop";
   }
-  return {isX,isFacebook,isCommon,maxImages,composer,deliver,setInput,dataTransfer};
+  return {isX,isFacebook,isChatGPT,isCommon,maxImages,composer,deliver,setInput,dataTransfer};
 })();

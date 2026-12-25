@@ -1,7 +1,7 @@
 (() => {
   let active=null,clearTimer=null,busy=false,lastTarget=null;
   const {send,parseDrag,parseCopy,asFile,loadFile,TYPE,alive,friendly}=PB;
-  const {isX,isFacebook,deliver}=PBU;
+  const {isX,isFacebook,isChatGPT,deliver}=PBU;
   const isCommon=PBU.isCommon||(()=>false),maxImages=PBU.maxImages||(()=>isX()?4:20);
   function notify(message,error=false){
     let el=document.getElementById("pb-receiver-toast");
@@ -27,13 +27,13 @@
     for(const id of ids)files.push(await loadFile(id,{mode:grantMode,token}));
     return files;
   }
-  async function transfer(mode,token,target,point={},expected=null){
+  async function transfer(mode,token,target,point={},expected=null,deliveryMode=mode){
     if(busy)throw Error("前の写真添付処理が進行中です");
     busy=true;
     try{
       notify("HG3トレイ：写真を準備しています…");
       const files=await filesFor(mode,token,expected);
-      const method=deliver(target,files,mode,point);
+      const method=deliver(target,files,deliveryMode,point);
       notify(files.length+"枚の写真を添付欄へ渡しました。プレビューを確認してください");
       return {count:files.length,method};
     }finally{busy=false;}
@@ -65,14 +65,19 @@
     // not-ended drag with an actual marker format or native image files.
     const info=parseDrag(e.dataTransfer)||(activeNow()&&(hasMarker(e)||(supplied.length>0&&supplied.length<active.ids.length&&(!active.announced||Date.now()-active.announced<20000)&&supplied.every(f=>/^image\//.test(f.type))))?active:null);
     if(!info)return;
-    // X has a dedicated file-input path: always use the stored originals, for
-    // single images as well as groups, even when Chrome supplied a native File.
+    // X and ChatGPT are more reliable through the same composer/file-input path
+    // as the explicit Attach button than through the native or synthetic drop path.
     // On other sites keep native drop only if every source File matches the
     // manifest of originals we actually placed into the data transfer.
-    if(!isX()&&!isFacebook()&&PB.nativeFilesMatch(info,supplied))return;
+    const attachPath=isX()||isChatGPT();
+    if(!attachPath&&!isFacebook()&&PB.nativeFilesMatch(info,supplied))return;
     e.preventDefault();e.stopImmediatePropagation();
-    const target=eventTarget(e),point={x:e.clientX,y:e.clientY};
-    transfer("drag",info.token,target,point,info.ids).catch(err=>notify("ドラッグできません: "+friendly(err),true));
+    const focus=document.activeElement;
+    const target=attachPath
+      ?isCommon()&&(!focus||focus===document.body||focus===document.documentElement)&&lastTarget?.isConnected?lastTarget:focus||document.body
+      :eventTarget(e);
+    const point={x:e.clientX,y:e.clientY};
+    transfer("drag",info.token,target,point,info.ids,attachPath?"attach":"drag").catch(err=>notify("ドラッグできません: "+friendly(err),true));
   },true);
   document.addEventListener("paste",e=>{
     if(!alive()||!e.isTrusted||!e.clipboardData)return;
