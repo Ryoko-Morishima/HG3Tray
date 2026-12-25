@@ -1,0 +1,93 @@
+{
+  "manifest_version": 3,
+  "name": "HG3トレイ",
+  "version": "0.8.3",
+  "description": "Google フォトの写真を仕事別のトレイに取り置きし、コピーやドラッグで使う。",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "clipboardWrite",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "https://photos.google.com/*",
+    "https://*.googleusercontent.com/*",
+    "https://*.ggpht.com/*",
+    "https://photos.fife.usercontent.google.com/*",
+    "https://lh3.google.com/*",
+    "https://youtube.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "HG3トレイを開く"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://photos.google.com/*"
+      ],
+      "js": [
+        "shared.js",
+        "detect.js",
+        "frame.js",
+        "photos.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://youtube.googleapis.com/*"
+      ],
+      "js": [
+        "frame.js",
+        "embedded-frame.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://mail.google.com/*",
+        "https://outlook.live.com/*",
+        "https://outlook.office.com/*",
+        "https://outlook.office365.com/*",
+        "https://note.com/*",
+        "https://*.note.com/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://facebook.com/*",
+        "https://*.facebook.com/*",
+        "https://bsky.app/*",
+        "https://mixi.social/*",
+        "https://*.mixi.social/*",
+        "https://instagram.com/*",
+        "https://*.instagram.com/*",
+        "https://threads.com/*",
+        "https://*.threads.com/*",
+        "https://threads.net/*",
+        "https://*.threads.net/*",
+        "https://gemini.google.com/*",
+        "https://keep.google.com/*"
+      ],
+      "js": [
+        "shared.js",
+        "uploader.js",
+        "receiver.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

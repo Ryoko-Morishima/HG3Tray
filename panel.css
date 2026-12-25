@@ -1,0 +1,73 @@
+:root{font:13px system-ui,"Segoe UI",sans-serif;color:#23323a;background:#f8fafb;--accent:#146b70;--line:#dce3e6}*{box-sizing:border-box}body{margin:0;min-height:100vh}header{height:57px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:white;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:7px}.brand img{width:29px;height:29px}.brand strong{font-size:16px;letter-spacing:-.45px}.brand span{font-size:11px;color:#687780;white-space:nowrap}.icon{border-radius:50%;width:27px;height:27px;padding:0}button,select,input{font:inherit;color:inherit}button{border:1px solid var(--line);background:white;border-radius:6px;cursor:pointer;padding:6px 8px;white-space:nowrap}button:hover{background:#eaf4f3;border-color:#a8c4c3}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.trays{padding:13px 14px 9px;background:white;border-bottom:1px solid var(--line)}label{display:block;color:#65727a;font-size:11px;margin-bottom:5px}.tray-line,.tool-right,.actions{display:flex;gap:6px;align-items:center}.tray-line select{flex:1;min-width:0;padding:8px;background:#f8fafb;border:1px solid #ccd9dd;border-radius:6px;font-weight:600}.tray-line button{background:var(--accent);border-color:var(--accent);color:white;font-weight:600}.actions{margin-top:9px}.actions button{font-size:11px;border:0;background:transparent;padding:4px 6px;color:#64767d}.actions button:hover{background:#edf2f3}.actions #delete{margin-left:auto;color:#a44545}.tools{padding:11px 12px 8px;display:flex;align-items:center;justify-content:space-between;gap:5px;color:#65727a;font-size:11px}.tool-right{gap:4px}.tools button{font-size:11px}#group{cursor:grab}#items{padding:0 10px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:9px}.photo{position:relative;background:white;border:1px solid var(--line);border-radius:8px;overflow:hidden;min-width:0}.photo.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.preview{display:block;width:100%;height:116px;object-fit:contain;background:#e9eef0;cursor:grab}.preview:active{cursor:grabbing}.check{position:absolute;top:7px;left:7px;background:white;border-radius:4px;padding:3px;display:flex;align-items:center;box-shadow:0 1px 6px #0003}.check input{margin:0;width:15px;height:15px;accent-color:var(--accent)}.details{font-size:10px;color:#64767d;padding:5px 7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.photo-actions{display:grid;grid-template-columns:1fr auto auto;gap:4px;padding:0 5px 5px}.photo-actions button{font-size:11px;padding:5px 4px}.photo-actions .copy{background:#e5f2f1;border-color:#c3dddd;color:#075b60;font-weight:600}.move-select{width:calc(100% - 10px);margin:0 5px 5px;font-size:10px;border:1px solid var(--line);border-radius:4px;padding:3px 2px;background:#fff}.empty{margin:-45px auto 0;padding:27px 22px 65px;text-align:center;color:#697980;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:310px}.empty[hidden]{display:none}.empty img{width:65px;opacity:.88;margin-bottom:3px}.empty strong{font-size:15px;color:#31444b}.empty p{line-height:1.7;margin:3px 0}.empty a{color:var(--accent);font-weight:600;text-decoration:none;margin-top:7px}footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:8px 11px;min-height:34px;font-size:10px;color:#71828a}#status:not(:empty){font-size:12px;color:var(--accent);margin-bottom:7px}#status.error{color:#9e3535}dialog{border:1px solid var(--line);border-radius:11px;width:calc(100% - 30px);max-width:350px;padding:15px;box-shadow:0 10px 35px #0003}dialog::backdrop{background:#17283166}dialog h2{font-size:16px;margin:0 0 12px}dialog input{display:block;width:100%;margin-top:5px;padding:8px;border:1px solid #b5c5cc;border-radius:6px;font-size:14px}dialog ol{padding-left:20px;line-height:1.65}dialog p{font-size:12px;line-height:1.65}.dialog-actions{margin-top:14px;display:flex;justify-content:flex-end;gap:8px}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover{background:#12565b}@media(max-width:280px){.brand span{display:none}.tools{flex-wrap:wrap}.photo{min-width:0}#items{grid-template-columns:1fr 1fr}.photo-actions{grid-template-columns:1fr auto}.photo-actions .remove{grid-column:2}}
+
+.batch{display:flex;gap:5px;padding:0 11px 9px;align-items:stretch}.batch button{flex:1;font-size:11px;min-width:0;white-space:normal;line-height:1.25;padding:7px 4px}.batch #groupCopy:not(:disabled){background:#e5f2f1;border-color:#c3dddd;color:#075b60;font-weight:600}.batch #attach:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}.brand small{font-size:9px;color:#91a1a9}.batch #group:not(:disabled){cursor:grab}
+
+.archive-row{display:flex;gap:7px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.archive-row button{flex:1;min-width:0;white-space:nowrap;font-size:12px;padding:8px 5px}
+
+/* Compact one-note-per-tray editor and local image drop target. */
+.note-card{display:flex;flex-direction:column;gap:5px;padding:9px 12px;background:#fff;border-bottom:1px solid var(--line)}
+.note-preview{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#f8fafb;border:1px solid #e1e7e8;color:#455861;font-size:12px;line-height:1.5;min-height:28px;padding:6px 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:49px}
+.note-preview.is-empty{color:#79888e}
+#descriptionDialog{max-width:450px}
+#descriptionDialog h2{margin-bottom:4px}
+.note-tray-name{color:#698188;margin:0 0 10px;overflow-wrap:anywhere}
+#descriptionText{box-sizing:border-box;resize:vertical;display:block;width:100%;min-height:150px;max-height:55vh;padding:9px 10px;line-height:1.65;border:1px solid #bbcbd0;border-radius:6px;color:#23323a;font:inherit;white-space:pre-wrap}
+#descriptionText:focus{outline:2px solid var(--accent);outline-offset:1px}
+.note-status{min-height:1em;margin:5px 0 0;color:var(--accent)}
+.note-status.error{color:#9e3535}
+#descriptionDialog .dialog-actions{flex-wrap:wrap}
+.filename{font-size:10px;font-weight:600;color:#455760;padding:4px 7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.details{padding-top:2px}
+
+.note-editor-tools{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin-bottom:8px}
+.note-editor-tools .note-tray-name{margin:0;min-width:0;flex:1}
+.note-font-control{display:flex;align-items:center;gap:5px;white-space:nowrap;margin:0 0 0 auto}
+.note-font-control select{font-size:12px;padding:4px 5px;border:1px solid #ccd9dd;border-radius:5px;background:#fff;color:#23323a}
+
+/* The entire tray accepts image drops and clipboard paste; no separate drop button. */
+#items:focus-visible,.empty:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+body.local-over #items{outline:2px dashed var(--accent);outline-offset:-2px;background:#eaf4f3}
+#descriptionText::placeholder{color:#79888e;opacity:1}
+
+.tray-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
+.tray-heading label{margin:0}
+.tray-heading #board{font-size:11px;padding:3px 7px;color:var(--accent);font-weight:600}
+
+/* Grip is intentionally separate from the image's outbound drag. */
+.reorder-grip{position:absolute;right:6px;top:6px;z-index:2;cursor:grab;background:#fffE;color:#146b70;border:1px solid #bacaca;border-radius:4px;font-size:17px;line-height:19px;padding:0 4px;height:23px;min-width:22px}
+.reorder-grip:active{cursor:grabbing}
+.reorder-source{opacity:.55}
+.photo.reorder-before::before,.photo.reorder-after::after{content:"";position:absolute;z-index:10;top:0;bottom:0;width:5px;background:#146b70;pointer-events:none}
+.photo.reorder-before::before{left:0}.photo.reorder-after::after{right:0}
+
+/* Click and drag the surrounding button, not the <img> preview itself. */
+.photo-preview{display:block;width:100%;padding:0;border:0;border-radius:0;background:#e9eef0;cursor:grab;overflow:hidden}
+.photo-preview:hover{background:#e9eef0}
+.photo-preview:active{cursor:grabbing}
+.photo-preview img{pointer-events:none;user-select:none;-webkit-user-drag:none}
+#photoDialog{width:calc(100% - 16px);max-width:none;max-height:94vh;padding:10px}
+.photo-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.photo-dialog-head #photoDialogName{margin:0;font-size:13px;line-height:1.45;overflow-wrap:anywhere;min-width:0;font-weight:600}
+#photoClose{flex:0 0 auto;font-size:15px;padding:3px 8px}
+#photoDialogViewport{margin-top:10px;max-height:66vh;min-height:100px;overflow:auto;background:#e9eef0;border:1px solid #dce3e6;border-radius:5px}
+#photoDialogViewport img{display:block;max-width:100%;max-height:65vh;width:auto;height:auto;object-fit:contain;margin:0 auto}
+#photoDialogViewport.zoomed img{max-width:none;max-height:none;width:auto;height:auto;margin:0}
+#photoDialogStatus{font-size:11px;color:#61747b;margin:7px 0;overflow-wrap:anywhere}
+.photo-dialog-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.photo-dialog-actions button{font-size:12px;padding:6px 8px}
+
+.bulk-row{padding-top:7px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.bulk-row button{color:var(--accent);font-weight:600;background:#f4f9f9}
+.actions #delete{margin-left:0;color:#a44545}
+.batch #removeSelected{flex:0 0 auto;min-width:42px;color:#a44545;border-color:#e3c6c7;padding:6px 5px}
+.batch #removeSelected:not(:disabled):hover{background:#f9eded;border-color:#b85a5a}
+.reload-warning{color:#9e3535;background:#fff4f3;border:1px solid #edcccc;padding:9px;border-radius:6px;font-weight:600}
+.danger{background:#a13a3d;color:white;border-color:#a13a3d;font-weight:600}.danger:hover{background:#873136;color:white}
+
+/* Keep the checkbox's independent hit area above the draggable preview. */
+.photo-preview{position:relative;z-index:0}
+.photo .check{position:absolute;z-index:4;top:5px;left:5px;width:32px;height:32px;padding:0;margin:0;justify-content:center;cursor:pointer;user-select:none;-webkit-user-drag:none;touch-action:manipulation;background:white}
+.photo .check:hover{background:#e4f3f1;box-shadow:0 0 0 2px var(--accent),0 1px 6px #0003}
+.photo .check input{width:21px;height:21px;cursor:pointer;margin:0;touch-action:manipulation}
+#reloadSnapshot{width:100%;padding:8px;border:1px solid #b5c5cc;border-radius:6px;background:white;font:inherit}
+#reloadHistoryWarning{color:#9e3535}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HG3トレイ — トレイ一覧</title>
+<link rel="icon" href="icon48.png">
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="icon48.png" alt=""><div><strong>HG3トレイ</strong><small>トレイ一覧</small></div></div>
+  <span id="summary" class="summary"></span>
+  <nav aria-label="一覧の移動">
+    <button id="prev" aria-label="左のトレイへ" title="左のトレイへ" disabled>←</button>
+    <button id="next" aria-label="右のトレイへ" title="右のトレイへ" disabled>→</button>
+    <button id="close" class="primary">閉じる</button>
+  </nav>
+</header>
+<main id="board" aria-label="全トレイの一覧" tabindex="0">
+  <p class="loading" id="loading">読み込み中…</p>
+</main>
+<footer><span id="status" role="status"></span><span class="guide">横スクロールでトレイを移動　各トレイ内は縦スクロール</span></footer>
+<dialog id="detail">
+  <div class="detail-head"><h2 id="detailTitle"></h2><button id="closeDetail" aria-label="閉じる">×</button></div>
+  <div id="detailBody"></div>
+  <div class="detail-actions"><span id="detailInfo"></span><button id="copyDetail" hidden>コピー</button><button id="doneDetail" class="primary">閉じる</button></div>
+</dialog>
+<dialog id="descriptionDialog">
+  <h2>トレイの説明</h2>
+  <div class="note-editor-tools">
+    <p id="descriptionTray" class="note-tray-name"></p>
+    <label for="descriptionFont">文字サイズ
+      <select id="descriptionFont" aria-label="説明の文字サイズ"><option>12</option><option selected>13</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option></select>
+    </label>
+  </div>
+  <textarea id="descriptionText" aria-label="トレイの説明" placeholder="トレイの説明" maxlength="50000" rows="12"></textarea>
+  <p id="descriptionStatus" role="status"></p>
+  <div class="detail-actions"><button id="descriptionDraftCopy">コピー</button><button id="descriptionCancel">キャンセル</button><button class="primary" id="descriptionSave">保存</button></div>
+</dialog>
+<script src="archive.js"></script>
+<script src="archive-store.js"></script>
+<script src="shared.js"></script>
+<script src="reorder.js"></script>
+<script src="board.js"></script>
+</body>
+</html>
