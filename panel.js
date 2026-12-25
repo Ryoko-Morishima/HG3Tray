@@ -18,10 +18,18 @@
   }
   function cached(ids){return ids.map(id=>fileCache.get(id)?.file).filter(Boolean);}
   function beginDrag(e,ids){
-    if(!ids.length){e.preventDefault();return;}
-    ids.forEach(id=>fetchFile(id).catch(()=>{}));
+    if(!ids.length){e.preventDefault();return false;}
     const files=cached(ids);
-    drag(e,ids,files.length===ids.length?files:[]);
+    if(files.length!==ids.length){
+      e.preventDefault();
+      status("写真を準備しています。完了したら、もう一度ドラッグしてください",false,15000);
+      Promise.all(ids.map(id=>fetchFile(id))).then(()=>{
+        status("写真の準備ができました。もう一度ドラッグしてください");
+      }).catch(handle);
+      return false;
+    }
+    drag(e,ids,files);
+    return true;
   }
   const selectedIds=()=>items.filter(i=>selected.has(i.id)).map(i=>i.id);
   let pendingReorderRefresh=false;
@@ -57,7 +65,7 @@
       picture.append(img);
       picture.addEventListener("pointerenter",()=>{fetchFile(item.id).catch(()=>{});});
       picture.addEventListener("pointerdown",()=>{fetchFile(item.id).catch(()=>{});});
-      picture.addEventListener("dragstart",e=>{picture.dataset.dragging="true";beginDrag(e,selected.has(item.id)&&selected.size>1?selectedIds():[item.id]);});
+      picture.addEventListener("dragstart",e=>{if(beginDrag(e,selected.has(item.id)&&selected.size>1?selectedIds():[item.id]))picture.dataset.dragging="true";});
       picture.addEventListener("dragend",()=>{dragEnd();setTimeout(()=>delete picture.dataset.dragging,100);});
       const label=document.createElement("label");label.className="check";label.title="写真を選択";label.draggable=false;
       // The entire label is a dedicated selection target. Never start a photo

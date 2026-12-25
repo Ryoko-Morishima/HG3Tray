@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "HG3トレイ",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "Google フォトの写真を仕事別のトレイに取り置きし、コピーやドラッグで使う。",
   "minimum_chrome_version": "116",
   "permissions": [
