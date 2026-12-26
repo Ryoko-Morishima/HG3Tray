@@ -28,9 +28,27 @@
       }).catch(handle);
       return false;
     }
-    drag(e,ids,files);
+    drag(e,ids);
     return true;
   }
+  // An invisible full-size <img> over the hovered thumbnail. Dragging it hands
+  // Windows apps the stored image itself; the visible thumbnail is never dragged.
+  let exportImage=null;
+  function clearExport(){if(exportImage){URL.revokeObjectURL(exportImage.src);exportImage.remove();exportImage=null;}}
+  async function armExport(item,picture){
+    if(activeExport===item.id&&exportImage?.isConnected)return;
+    activeExport=item.id;
+    try{
+      const file=await fetchFile(item.id);
+      if(activeExport!==item.id||!picture.isConnected||picture.dataset.dragging)return;
+      const img=new Image();img.className="drag-export";img.alt="";img.draggable=true;img.dataset.exportId=item.id;
+      img.src=URL.createObjectURL(file);
+      try{await img.decode();}catch(e){URL.revokeObjectURL(img.src);throw e;}
+      if(activeExport!==item.id||!picture.isConnected||picture.dataset.dragging){URL.revokeObjectURL(img.src);return;}
+      clearExport();exportImage=img;picture.append(img);
+    }catch(_){if(activeExport===item.id)activeExport=null;}
+  }
+  let activeExport=null;
   const selectedIds=()=>items.filter(i=>selected.has(i.id)).map(i=>i.id);
   let pendingReorderRefresh=false;
   async function reorderPhoto(move){
@@ -63,9 +81,9 @@
       picture.draggable=true;picture.setAttribute("aria-label",item.name+" を拡大表示");
       const img=new Image();img.className="preview";img.src=item.thumb;img.alt=item.name;img.draggable=false;
       picture.append(img);
-      picture.addEventListener("pointerenter",()=>{fetchFile(item.id).catch(()=>{});});
+      picture.addEventListener("pointerenter",()=>{armExport(item,picture);});
       picture.addEventListener("pointerdown",()=>{fetchFile(item.id).catch(()=>{});});
-      picture.addEventListener("dragstart",e=>{if(beginDrag(e,selected.has(item.id)&&selected.size>1?selectedIds():[item.id]))picture.dataset.dragging="true";});
+      picture.addEventListener("dragstart",e=>{if(beginDrag(e,selected.has(item.id)&&selected.size>1?selectedIds():[item.id])){picture.dataset.dragging="true";e.dataTransfer.setDragImage(img,img.clientWidth/2,img.clientHeight/2);}});
       picture.addEventListener("dragend",()=>{dragEnd();setTimeout(()=>delete picture.dataset.dragging,100);});
       const label=document.createElement("label");label.className="check";label.title="写真を選択";label.draggable=false;
       // The entire label is a dedicated selection target. Never start a photo

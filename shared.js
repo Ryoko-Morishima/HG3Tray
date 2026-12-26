@@ -69,21 +69,26 @@ globalThis.PB = (() => {
   function parseCopy(dt){
     try{const text=dt.getData("text/plain").trim();const token=text.startsWith(COPY_PREFIX)?text.slice(COPY_PREFIX.length):null;return validId(token)?token:null;}catch(_){return null;}
   }
-  function drag(ev,ids,files=[]){
+  function drag(ev,ids){
     const dt=ev.dataTransfer;if(!dt||!validIds(ids))return;
     const token=crypto.randomUUID();dragToken=token;
-    // Chrome's default image drag can include a thumbnail File. clearData()
-    // clears only string entries; clear the item list too before adding originals.
-    try{dt.items.clear();}catch(_){}
-    dt.clearData();dt.effectAllowed="copy";
-    const native=[];
-    if(files.length===ids.length){
-      for(const file of files){
-        try{if(dt.items.add(file))native.push({name:file.name,type:file.type,size:file.size});}catch(_){}
-      }
+    // Never add Files by script: they do not leave this page, and Chrome exports
+    // their names as text instead. Only a dragged <img> gives Windows apps such as
+    // PowerPoint the image bytes, so keep that entry when the source is the panel's
+    // full-size image. Its HTML and URL entries must go: PowerPoint prefers them
+    // and inserts a broken picture.
+    const exported=ids.length===1&&ev.target?.dataset?.exportId===ids[0];
+    if(exported)for(const type of ["text/html","text/uri-list","text/plain"])dt.clearData(type);
+    else{
+      // Chrome's default image drag can include a thumbnail File. clearData()
+      // clears only string entries; clear the item list too before adding originals.
+      try{dt.items.clear();}catch(_){}
+      dt.clearData();
     }
-    const marker=JSON.stringify({ids,token,...(native.length===ids.length?{native}:{})});
-    dt.setData(TYPE,marker);dt.setData("text/plain",PREFIX+marker);
+    dt.effectAllowed="copy";
+    const marker=JSON.stringify({ids,token});
+    // No text/plain copy of the marker: desktop apps would insert it as text.
+    dt.setData(TYPE,marker);
     send("dragBegin",{ids,token}).catch(()=>{});
   }
   function dragEnd(){const token=dragToken;dragToken=null;if(token)send("dragEnd",{token}).catch(()=>{});}
@@ -95,12 +100,6 @@ globalThis.PB = (() => {
     }catch(_){}
     return null;
   }
-  function nativeFilesMatch(info,files){
-    // The native-pass-through path is safe only when all originally staged
-    // files are accounted for, with exact filename, byte length and MIME type.
-    return Array.isArray(info?.native)&&info.native.length===info.ids.length&&files.length===info.ids.length&&
-      info.native.every((n,i)=>n&&n.size>0&&n.size===files[i].size&&n.name===files[i].name&&n.type===files[i].type);
-  }
   function parse(dt){return parseDrag(dt)?.ids||null;}
-  return {TYPE,PREFIX,COPY_PREFIX,validIds,alive,friendly,send,asFile,loadFile,pngBlob,copyFile,copyGroup,parseCopy,drag,dragEnd,parseDrag,nativeFilesMatch,parse};
+  return {TYPE,PREFIX,COPY_PREFIX,validIds,alive,friendly,send,asFile,loadFile,pngBlob,copyFile,copyGroup,parseCopy,drag,dragEnd,parseDrag,parse};
 })();

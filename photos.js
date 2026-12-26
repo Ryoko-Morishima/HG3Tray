@@ -159,7 +159,7 @@
     e.stopPropagation();const item=current;if(!item||item.video){e.preventDefault();return;}
     // Start fetching immediately; the recipient fallback waits for the image.
     prepare(item).catch(err=>show("写真を取得できません: "+err.message));
-    drag(e,[item.id],item.file?[item.file]:[]);
+    drag(e,[item.id]);
   });
   $("drag").addEventListener("dragend",e=>{e.stopPropagation();dragEnd();});
   document.addEventListener("contextmenu",e=>{

@@ -145,7 +145,7 @@
     e.stopPropagation();const item=current;if(!item){e.preventDefault();return;}
     dragging=true;
     prepare(item).catch(err=>show("画像を取得できません: "+err.message,8000));
-    drag(e,[item.id],item.file?[item.file]:[]);
+    drag(e,[item.id]);
   });
   grip.addEventListener("dragend",e=>{e.stopPropagation();dragging=false;dragEnd();});
 })();

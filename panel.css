@@ -45,6 +45,7 @@ body.local-over #items{outline:2px dashed var(--accent);outline-offset:-2px;back
 .photo-preview:hover{background:#e9eef0}
 .photo-preview:active{cursor:grabbing}
 .photo-preview img{pointer-events:none;user-select:none;-webkit-user-drag:none}
+.photo-preview .drag-export{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:auto;-webkit-user-drag:element;cursor:grab}
 #photoDialog{width:calc(100% - 16px);max-width:none;max-height:94vh;padding:10px}
 .photo-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .photo-dialog-head #photoDialogName{margin:0;font-size:13px;line-height:1.45;overflow-wrap:anywhere;min-width:0;font-weight:600}

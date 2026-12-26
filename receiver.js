@@ -1,7 +1,7 @@
 (() => {
   let active=null,clearTimer=null,busy=false,lastTarget=null;
   const {send,parseDrag,parseCopy,asFile,loadFile,TYPE,alive,friendly}=PB;
-  const {isX,isFacebook,isChatGPT,deliver}=PBU;
+  const {isX,isChatGPT,deliver}=PBU;
   const isCommon=PBU.isCommon||(()=>false),maxImages=PBU.maxImages||(()=>isX()?4:20);
   function notify(message,error=false){
     let el=document.getElementById("pb-receiver-toast");
@@ -67,10 +67,7 @@
     if(!info)return;
     // X and ChatGPT are more reliable through the same composer/file-input path
     // as the explicit Attach button than through the native or synthetic drop path.
-    // On other sites keep native drop only if every source File matches the
-    // manifest of originals we actually placed into the data transfer.
     const attachPath=isX()||isChatGPT();
-    if(!attachPath&&!isFacebook()&&PB.nativeFilesMatch(info,supplied))return;
     e.preventDefault();e.stopImmediatePropagation();
     const focus=document.activeElement;
     const target=attachPath
