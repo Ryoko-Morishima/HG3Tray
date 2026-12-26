@@ -76,6 +76,11 @@ function candidateURLs(src,quality){
   urls.push(u.href);
   return [...new Set(urls)];
 }
+// Drive pages supply only a file ID; both endpoints check the user's own access.
+function driveURLs(driveId,account){
+  if(typeof driveId!=="string"||!/^[A-Za-z0-9_-]{10,200}$/.test(driveId)||!Number.isInteger(account)||account<0||account>99)throw Error("Google ドライブの画像を特定できません");
+  return ["https://drive.google.com/u/"+account+"/drive-usercontent/"+driveId+"=w2048-h2048","https://lh3.google.com/u/"+account+"/d/"+driveId+"=w2048-h2048"];
+}
 function originalPhotoName(value){
   const name=PBArchive.sourceName(value);
   return /\.(?:jpe?g|png|webp|gif|bmp|avif|heic|heif|tiff?)$/i.test(name)?name:"";
@@ -87,13 +92,14 @@ function dispositionName(value){
   const plain=value.match(/filename\s*=\s*(?:"([^"]+)"|([^;]+))/i);
   return originalPhotoName((plain?.[1]||plain?.[2]||"").trim());
 }
-async function fetchPhoto(src,quality){
+async function fetchPhoto(urls,src=null){
   let last;
-  for(const url of candidateURLs(src,quality)){
+  for(const url of urls){
     try{
       const res=await fetch(url,{credentials:"include",redirect:"follow",cache:"default",signal:AbortSignal.timeout(20000)});
       if(!res.ok)throw Error("HTTP "+res.status);
-      if(!allowedHost(new URL(res.url||url).hostname))throw Error("画像の転送先が不正です");
+      const finalHost=new URL(res.url||url).hostname;
+      if(!allowedHost(finalHost)&&!(src===null&&finalHost==="drive.google.com"))throw Error("画像の転送先が不正です");
       const declared=Number(res.headers.get("content-length")||0);
       if(declared>MAX_BYTES)throw Error("写真が30MBを超えています");
       const blob=await res.blob();
@@ -114,7 +120,7 @@ async function fetchPhoto(src,quality){
           result=await canvas.convertToBlob({type:"image/png"});
         }
         if(result.size>MAX_BYTES)throw Error("画像が30MBを超えています");
-        return {blob:result,thumb:await dataURL(thumb),width,height,dispositionName:dispositionName(res.headers.get("content-disposition")),previewFallback:url===src && candidateURLs(src,quality).length>1};
+        return {blob:result,thumb:await dataURL(thumb),width,height,dispositionName:dispositionName(res.headers.get("content-disposition")),previewFallback:url===src && urls.length>1};
       } finally{bmp.close();}
     }catch(e){last=e;}
   }
@@ -137,13 +143,13 @@ async function mediaBytes(r,m,mode){
   return {...meta(r),dataUrl:await dataURL(r.blob)};
 }
 function filename(mime){const ext={"image/jpeg":"jpg","image/png":"png","image/gif":"gif","image/webp":"webp"}[mime]||"png";return "HG3Tray_"+new Date().toISOString().replace(/[T:.Z]/g,"-").slice(0,19)+"_"+crypto.randomUUID().slice(0,5)+"."+ext;}
-async function stage({id,src,sourceName,quality="standard"}){
+async function stage({id,src,driveId,account,sourceName,quality="standard"},kind){
   if(!validId(id))throw Error("写真IDが不正です");
   if(pending.has(id))return pending.get(id);
   const job=(async()=>{
     const old=await get(id);if(old)return meta(old);
     if(Date.now()-lastPrune>=60000)await prune();
-    const {dispositionName,...photo}=await fetchPhoto(src,quality);
+    const {dispositionName,...photo}=await (kind==="drive"?fetchPhoto(driveURLs(driveId,account)):fetchPhoto(candidateURLs(src,quality),new URL(src).href));
     const original=originalPhotoName(sourceName)||originalPhotoName(dispositionName);
     const name=original?PBArchive.photoName(original,photo.blob.type):filename(photo.blob.type);
     const r={id,tray:null,created:Date.now(),name,source:"google",...(original?{sourceName:original}:{}),mime:photo.blob.type,size:photo.blob.size,...photo};
@@ -155,7 +161,7 @@ async function stage({id,src,sourceName,quality="standard"}){
 async function getPhoto(id){
   if(!validId(id))throw Error("写真IDが不正です");
   if(pending.has(id))await pending.get(id);
-  const r=await get(id);if(!r||!PBArchive.isImage(r.mime))throw Error("写真を取得できませんでした。Google フォトで再度選んでください");return r;
+  const r=await get(id);if(!r||!PBArchive.isImage(r.mime))throw Error("写真を取得できませんでした。Google フォト／ドライブで再度選んでください");return r;
 }
 async function add(id,trayId){
   return serial(async()=>{
@@ -171,6 +177,7 @@ function senderKind(sender){
   const url=new URL(sender.url||"https://invalid.invalid");
   if(url.protocol==="chrome-extension:"&&url.hostname===chrome.runtime.id)return "panel";
   if(url.hostname==="photos.google.com")return "photos";
+  if(url.origin==="https://drive.google.com")return "drive";
   if(url.origin==="https://youtube.googleapis.com"&&sender.frameId>0&&
      new URL(sender.tab?.url||"https://invalid.invalid").origin==="https://photos.google.com")return "embedded";
   if(url.protocol==="https:"&&(ALLOWED_DEST.has(url.hostname)||["note.com","facebook.com","mixi.social","instagram.com","threads.com","threads.net"].some(h=>url.hostname===h||url.hostname.endsWith("."+h))))return "dest";
@@ -253,7 +260,7 @@ async function dispatch(m,sender){
         await deleteMany(m.ids);await broadcast({type:"pbChange"});return {count:m.ids.length};
       });
     }
-    case "stage": if(kind!=="photos")throw Error("Google フォトから操作してください");return stage(m);
+    case "stage": if(kind!=="photos"&&kind!=="drive")throw Error("Google フォト／ドライブから操作してください");return stage(m,kind);
     case "captureActiveFrame":{
       if(kind!=="panel")throw Error("サイドパネルから操作してください");
       const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true,url:"https://photos.google.com/*"});
@@ -261,7 +268,7 @@ async function dispatch(m,sender){
       return captureFromTab(tab.id);
     }
     case "captureFrame": if(kind!=="photos")throw Error("Google フォトから操作してください");return saveVideoFrame(m);
-    case "capture": {if(kind!=="photos")throw Error("Google フォトから操作してください");await stage(m);const s=await state(),r=await add(m.id,s.activeTray);return {...r,trayName:s.trays.find(t=>t.id===r.tray)?.name||"トレイ"};}
+    case "capture": {if(kind!=="photos"&&kind!=="drive")throw Error("Google フォト／ドライブから操作してください");await stage(m,kind);const s=await state(),r=await add(m.id,s.activeTray);return {...r,trayName:s.trays.find(t=>t.id===r.tray)?.name||"トレイ"};}
     case "get":case "getMeta":case "getChunk": {
       if(kind==="dest")throw Error("転送トークンが必要です");
       const r=await getPhoto(m.id);return mediaBytes(r,m,m.type==="getMeta"||m.type==="getTransferMeta"?"meta":m.type==="getChunk"||m.type==="getTransferChunk"?"chunk":"full");

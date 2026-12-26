@@ -306,7 +306,7 @@
   $("removeSelected").addEventListener("click",async()=>{
     const ids=selectedIds(),tray=state?.activeTray;if(archiveBusy||!ids.length||!tray)return;
     const name=currentTray()?.name||"作業トレイ";
-    if(!confirm("「"+name+"」の選択した "+ids.length+" 枚の画像を削除しますか？\n削除した画像は元に戻せません。Google フォトの元写真は削除されません。"))return;
+    if(!confirm("「"+name+"」の選択した "+ids.length+" 枚の画像を削除しますか？\n削除した画像は元に戻せません。Google フォト・ドライブの元写真は削除されません。"))return;
     $("removeSelected").disabled=true;
     try{const result=await send("removeSelected",{tray,ids});selected.clear();await refresh();status(result.count+"枚を削除しました");}
     catch(e){handle(e);}finally{updateSelection();}
@@ -322,7 +322,7 @@
     if(!state||archiveBusy)return;
     const tray=state.activeTray,name=state.trays.find(t=>t.id===tray).name;
     const note=id==="clear"?"説明は残ります。":"トレイの説明と写真も削除されます。"+(state.trays.length===1?" 最後のトレイを削除した後は空の一時トレイを作ります。":"");
-    if(!confirm("「"+name+"」"+(id==="clear"?"を空にしますか？":"を削除しますか？")+"\n"+note+"\nGoogle フォトの元写真は削除されません。"))return;
+    if(!confirm("「"+name+"」"+(id==="clear"?"を空にしますか？":"を削除しますか？")+"\n"+note+"\nGoogle フォト・ドライブの元写真は削除されません。"))return;
     try{await send(type,{id:tray});await refresh();status(id==="clear"?"トレイを空にしました":"トレイを削除しました");}catch(e){handle(e);}
   });
   $("board").addEventListener("click",async()=>{

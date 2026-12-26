@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "HG3トレイ",
-  "version": "0.8.5",
-  "description": "Google フォトの写真を仕事別のトレイに取り置きし、コピーやドラッグで使う。",
+  "version": "0.8.6",
+  "description": "Google フォト・ドライブの写真を仕事別のトレイに取り置きし、コピーやドラッグで使う。",
   "minimum_chrome_version": "116",
   "permissions": [
     "storage",
@@ -16,7 +16,8 @@
     "https://*.ggpht.com/*",
     "https://photos.fife.usercontent.google.com/*",
     "https://lh3.google.com/*",
-    "https://youtube.googleapis.com/*"
+    "https://youtube.googleapis.com/*",
+    "https://drive.google.com/*"
   ],
   "background": {
     "service_worker": "worker.js"
@@ -43,6 +44,17 @@
         "frame.js",
         "photos.js"
       ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://drive.google.com/*"
+      ],
+      "js": [
+        "shared.js",
+        "drive.js"
+      ],
+      "all_frames": true,
       "run_at": "document_idle"
     },
     {
