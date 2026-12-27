@@ -235,8 +235,7 @@ async function captureFromTab(tabId){
     return saveVideoFrame(frame.data);
   }finally{clearTimeout(timer);frameRequests.delete(token);}
 }
-async function dispatch(m,sender){
-  const kind=senderKind(sender);
+async function dispatch(m,sender,kind=senderKind(sender)){
   if(kind==="unknown")throw Error("アクセス元が不正です");
   if(kind==="embedded"){
     // The embedded script is not granted access to any existing tray data.
@@ -390,6 +389,14 @@ serial(()=>recoverReloadJournal()).catch(()=>{});
 chrome.runtime.onMessage.addListener((m,sender,respond)=>{
   if(!m?.type || m.type.startsWith("pb"))return;
   dispatch(m,sender).then(data=>respond({ok:true,data}),e=>respond({ok:false,error:e.message||String(e)}));
+  return true;
+});
+// Other extensions (HG3ワード) may only fetch the photos of a drag whose random
+// token they received in the drop itself. Everything else stays closed to them.
+const EXTERNAL=new Set(["grantInfo","getTransferMeta","getTransferChunk"]);
+chrome.runtime.onMessageExternal.addListener((m,sender,respond)=>{
+  if(!sender.id||!EXTERNAL.has(m?.type)||m.mode!=="drag"){respond({ok:false,error:"未対応の操作"});return;}
+  dispatch(m,sender,"dest").then(data=>respond({ok:true,data}),e=>respond({ok:false,error:e.message||String(e)}));
   return true;
 });
 chrome.runtime.onStartup?.addListener(()=>{prune().catch(()=>{});});

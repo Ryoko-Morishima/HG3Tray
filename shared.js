@@ -86,7 +86,8 @@ globalThis.PB = (() => {
       dt.clearData();
     }
     dt.effectAllowed="copy";
-    const marker=JSON.stringify({ids,token});
+    // "from" tells another extension (HG3ワード) where to request the photos.
+    const marker=JSON.stringify({ids,token,from:chrome.runtime.id});
     // No text/plain copy of the marker: desktop apps would insert it as text.
     dt.setData(TYPE,marker);
     send("dragBegin",{ids,token}).catch(()=>{});
