@@ -61,6 +61,7 @@
     $("groupCopy").disabled=archiveBusy||!selected.size;
     $("attach").disabled=archiveBusy||!selected.size;
     $("removeSelected").disabled=archiveBusy||!selected.size;
+    $("combine").disabled=archiveBusy||selected.size<2;
     $("groupCopy").textContent=selected.size?selected.size+"枚をコピー":"一括コピー";
     $("group").textContent=selected.size?selected.size+"枚をドラッグ":"選択をドラッグ";
     $("all").textContent=selected.size===Math.min(items.length,20)&&items.length?"選択解除":"全選択";
@@ -384,9 +385,9 @@
     return files;
   }
   async function addLocalFiles(files,source){
-    if(!state||!files.length)return;
-    if(localBusy||archiveBusy){status("別の読み込み・書き出し処理が終わってからお試しください",true);return;}
-    if(files.length>100||files.reduce((n,f)=>n+f.size,0)>PBArchive.MAX_BYTES){status("一度に追加できるのは100ファイル・合計512MBまでです",true);return;}
+    if(!state||!files.length)return 0;
+    if(localBusy||archiveBusy){status("別の読み込み・書き出し処理が終わってからお試しください",true);return 0;}
+    if(files.length>100||files.reduce((n,f)=>n+f.size,0)>PBArchive.MAX_BYTES){status("一度に追加できるのは100ファイル・合計512MBまでです",true);return 0;}
     const id=crypto.randomUUID(),tray=state.activeTray;
     localBusy=true;$("localPick").disabled=true;
     try{
@@ -396,7 +397,8 @@
       await refresh();
       const detail=r.errors.length?"（"+r.errors.length+"件は追加できません: "+r.errors[0].name+" — "+r.errors[0].error+"）":"";
       status(r.count+"枚の画像を追加しました"+detail,!!r.errors.length);
-    }catch(e){await PBArchiveStore.remove(id).catch(()=>{});handle(e);}
+      return r.count;
+    }catch(e){await PBArchiveStore.remove(id).catch(()=>{});handle(e);return 0;}
     finally{localBusy=false;$("localPick").disabled=false;}
   }
   // Keep an explicit frame command accessible even if an in-page toolbar is hidden.
@@ -427,6 +429,8 @@
   chrome.windows?.onFocusChanged?.addListener(updateFrameButton);
   window.addEventListener("focus",updateFrameButton);
   updateFrameButton();
+  PBCombine.init({fetchFile,addFile:file=>addLocalFiles([file],"local")});
+  $("combine").addEventListener("click",()=>{const ids=selectedIds();if(!archiveBusy&&ids.length>1)PBCombine.open(ids);});
   $("localPick").addEventListener("click",()=>{if(!localBusy&&!archiveBusy)$("localInput").click();});
   $("localInput").addEventListener("change",()=>{
     const files=[...$("localInput").files];$("localInput").value="";if(files.length)addLocalFiles(files,"local");

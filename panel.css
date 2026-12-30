@@ -72,3 +72,14 @@ body.local-over #items{outline:2px dashed var(--accent);outline-offset:-2px;back
 .photo .check input{width:21px;height:21px;cursor:pointer;margin:0;touch-action:manipulation}
 #reloadSnapshot{width:100%;padding:8px;border:1px solid #b5c5cc;border-radius:6px;background:white;font:inherit}
 #reloadHistoryWarning{color:#9e3535}
+
+/* 写真の組み合わせ（改変版で追加） */
+.combine-row button:not(:disabled){background:#e5f2f1;border-color:#c3dddd;color:#075b60;font-weight:600}
+#combineDialog{width:calc(100% - 16px);max-width:720px;max-height:96vh;padding:12px}
+#combineView{background:#e9eef0;border:1px solid var(--line);border-radius:5px;max-height:52vh;overflow:auto}
+#combineCanvas{display:block;width:100%;height:auto;cursor:move;touch-action:none}
+.combine-hint,#combineInfo{font-size:11px;color:#61747b;margin:6px 0}
+.combine-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.combine-options label{margin:0}
+.combine-options select{display:block;width:100%;margin-top:3px;font-size:12px;padding:5px;border:1px solid #ccd9dd;border-radius:5px;background:#fff;color:#23323a}
+#combineDialog .dialog-actions{flex-wrap:wrap}
